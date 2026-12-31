@@ -1,0 +1,69 @@
+package main
+
+import (
+    "context"
+    "log"
+    "os"
+    "strings"
+    "time"
+
+    "github.com/gin-contrib/cors"
+    "github.com/gin-gonic/gin"
+    "github.com/jackc/pgx/v5/pgxpool"
+
+    "github.com/ninofelino12/felino-iot-manager/backend/internal/handlers"
+    "github.com/ninofelino12/felino-iot-manager/backend/internal/repository"
+)
+
+func main() {
+    dsn := os.Getenv("DATABASE_URL")
+    if dsn == "" {
+        log.Fatal("DATABASE_URL is required")
+    }
+
+    ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+    defer cancel()
+
+    pool, err := pgxpool.New(ctx, dsn)
+    if err != nil {
+        log.Fatalf("connect database: %v", err)
+    }
+    defer pool.Close()
+
+    if err := pool.Ping(ctx); err != nil {
+        log.Fatalf("ping database: %v", err)
+    }
+
+    config := cors.DefaultConfig()
+    config.AllowOrigins = strings.Split(getEnv("CORS_ORIGINS", "http://localhost:5173"), ",")
+    config.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "OPTIONS"}
+    config.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization"}
+    config.AllowCredentials = true
+
+    router := gin.New()
+    router.Use(gin.Logger(), gin.Recovery(), cors.New(config))
+
+    projectHandler := handlers.NewProjectHandler(repository.NewProjectRepository(pool))
+    api := router.Group("/api/v1")
+    api.GET("/health", func(c *gin.Context) {
+        c.JSON(200, gin.H{"status": "ok", "service": "felino-iot-manager-api"})
+    })
+    api.GET("/projects", projectHandler.List)
+    api.POST("/projects", projectHandler.Create)
+    api.GET("/projects/:id", projectHandler.Get)
+    api.PUT("/projects/:id", projectHandler.Update)
+    api.POST("/projects/:id/archive", projectHandler.Archive)
+
+    port := getEnv("PORT", "8080")
+    log.Printf("Felino IoT Manager API listening on :%s", port)
+    if err := router.Run(":" + port); err != nil {
+        log.Fatal(err)
+    }
+}
+
+func getEnv(key, fallback string) string {
+    if value := os.Getenv(key); value != "" {
+        return value
+    }
+    return fallback
+}
