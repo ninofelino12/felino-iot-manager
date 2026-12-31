@@ -17,43 +17,42 @@ Masuk ke folder `backend`:
 
 ```bash
 cp .env.example .env
+nano .env
 ```
 
-Isi `DATABASE_URL` di file `.env` dengan connection string Neon. Pastikan juga `PORT` dan `FRONTEND_ORIGIN` sesuai kebutuhan.
-
-Kemudian jalankan:
+Isi `DATABASE_URL` dengan connection string Neon. Backend saat ini membaca environment dari proses shell, belum otomatis membaca file `.env`. Muat variabel sebelum menjalankan server:
 
 ```bash
+set -a
+source .env
+set +a
 go mod tidy
 go run ./cmd/api
 ```
 
 API berjalan di `http://localhost:8080` (jika PORT tidak diubah).
 
-Endpoint utama:
-- `GET /health`
+Endpoint:
+- `GET /api/v1/health`
 - `GET /api/v1/projects`
 - `POST /api/v1/projects`
 - `GET /api/v1/projects/:id`
 - `PUT /api/v1/projects/:id`
-- `DELETE /api/v1/projects/:id` atau archive sesuai implementasi backend
+- `POST /api/v1/projects/:id/archive`
+
+Tes health check dengan membuka `http://localhost:8080/api/v1/health`.
 
 ## 3. Jalankan frontend
 
 Buka terminal kedua, masuk ke folder `frontend`:
 
 ```bash
-npm install
 cp .env.example .env
-```
-
-Isi `VITE_API_BASE_URL=http://localhost:8080/api/v1`, lalu jalankan:
-
-```bash
+npm install
 npm run dev
 ```
 
-Buka alamat lokal yang ditampilkan Vite, biasanya `http://localhost:5173`.
+Nilai default `VITE_API_BASE_URL` adalah `http://localhost:8080/api/v1`. Buka alamat lokal yang ditampilkan Vite, biasanya `http://localhost:5173`.
 
 ## 4. Tes alur
 
