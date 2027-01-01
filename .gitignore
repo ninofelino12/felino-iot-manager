@@ -9,3 +9,4 @@ coverage/
 
 # Firmware credentials (WiFi + per-device heartbeat token)
 firmware/heartbeat/config.local.h
+firmware/telemetry/config.local.h
