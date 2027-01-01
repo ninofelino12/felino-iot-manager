@@ -51,6 +51,29 @@ Success response:
 
 A valid heartbeat sets the device to `online` (unless it is in `maintenance`), updates `last_seen`, and updates firmware/MAC when supplied. The backend marks online devices `offline` when no heartbeat is received within `DEVICE_OFFLINE_AFTER_SECONDS` (default 180 seconds, checked every 30 seconds). Retired devices cannot heartbeat. Invalid credentials return HTTP 401. The database stores only a SHA-256 hash of the token. Existing devices created before migration 004 have no heartbeat token and must be registered again or provisioned with a secure token before they can report.
 
+### Device telemetry
+
+- `POST /devices/telemetry` (device-authenticated batch ingest)
+- `GET /devices/:id/telemetry/latest` (latest value per metric)
+- `GET /devices/:id/telemetry?metric=temperature_c&limit=100` (history; limit 1-500)
+
+Ingest request example:
+
+```json
+{
+  "device_key": "water-node-001",
+  "token": "64-character-hex-token-from-registration",
+  "readings": [
+    {"key":"temperature_c","label":"Temperature","value":27.4,"unit":"°C"},
+    {"key":"humidity_pct","label":"Humidity","value":68,"unit":"%"},
+    {"key":"voltage_v","label":"Supply voltage","value":4.98,"unit":"V"},
+    {"key":"water_level_cm","label":"Water level","value":123.5,"unit":"cm"}
+  ]
+}
+```
+
+The API accepts up to 40 numeric readings per request. Metric keys may contain letters, numbers, underscore, dot, and hyphen. The device key and one-time token are verified against the stored SHA-256 token hash. Successful ingestion updates the device heartbeat and status. Retired devices are rejected. Timestamps are assigned by the server.
+
 ### Photos
 
 - `GET /devices/:id/photos`
