@@ -44,6 +44,7 @@ func main() {
     router.Use(gin.Logger(), gin.Recovery(), cors.New(config))
 
     projectHandler := handlers.NewProjectHandler(repository.NewProjectRepository(pool))
+	deviceHandler := handlers.NewDeviceHandler(repository.NewDeviceRepository(pool))
     api := router.Group("/api/v1")
     api.GET("/health", func(c *gin.Context) {
         c.JSON(200, gin.H{"status": "ok", "service": "felino-iot-manager-api"})
@@ -53,6 +54,10 @@ func main() {
     api.GET("/projects/:id", projectHandler.Get)
     api.PUT("/projects/:id", projectHandler.Update)
     api.POST("/projects/:id/archive", projectHandler.Archive)
+	api.GET("/devices", deviceHandler.List)
+	api.POST("/devices", deviceHandler.Create)
+	api.PUT("/devices/:id", deviceHandler.Update)
+	api.POST("/devices/:id/archive", deviceHandler.Archive)
 
     port := getEnv("PORT", "8080")
     log.Printf("Felino IoT Manager API listening on :%s", port)
