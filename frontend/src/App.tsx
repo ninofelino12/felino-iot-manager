@@ -40,14 +40,6 @@ export default function App() {
   const [deviceLocation, setDeviceLocation] = useState('')
   const [macAddress, setMacAddress] = useState('')
 
-  async function loadProjects() {
-    try {
-      const res = await fetch(`${API}/projects?limit=100`)
-      if (!res.ok) throw new Error('projects request failed')
-      const body = await res.json()
-      setProjects(body.data ?? [])
-    } catch { setError('Tidak dapat memuat proyek dari API.') }
-  }
   async function loadDevices() {
     try {
       setError('')
