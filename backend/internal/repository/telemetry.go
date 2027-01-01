@@ -43,6 +43,8 @@ func (r *TelemetryRepository) Ingest(ctx context.Context, in models.TelemetryBat
         `, deviceID, strings.TrimSpace(reading.Key), strings.TrimSpace(reading.Label), reading.Value, strings.TrimSpace(reading.Unit))
         if err != nil { return err }
     }
+    _, err = tx.Exec(ctx, `UPDATE devices SET status=CASE WHEN status='maintenance' THEN status ELSE 'online' END, last_seen=NOW() WHERE id=$1`, deviceID)
+    if err != nil { return err }
     if err := tx.Commit(ctx); err != nil { return err }
     return nil
 }
