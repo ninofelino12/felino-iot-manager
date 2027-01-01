@@ -36,7 +36,7 @@ func main() {
 
     config := cors.DefaultConfig()
     config.AllowOrigins = strings.Split(getEnv("CORS_ORIGINS", "http://localhost:5173"), ",")
-    config.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "OPTIONS"}
+    config.AllowMethods = []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"}
     config.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization"}
     config.AllowCredentials = true
 
@@ -57,9 +57,10 @@ func main() {
     api.PUT("/projects/:id", projectHandler.Update)
     api.POST("/projects/:id/archive", projectHandler.Archive)
 	api.GET("/devices", deviceHandler.List)
-	api.GET("/devices/:id", func(c *gin.Context) { d, err := repository.NewDeviceRepository(pool).Get(c.Request.Context(), c.Param("id")); if err != nil { c.JSON(404, gin.H{"error":"device not found"}); return }; c.JSON(200, gin.H{"data":d}) })
+	api.GET("/devices/:id", deviceHandler.Get)
 	api.GET("/devices/:id/photos", devicePhotoHandler.List)
 	api.POST("/devices/:id/photos", devicePhotoHandler.Create)
+	api.DELETE("/devices/:id/photos/:photoId", devicePhotoHandler.Delete)
 	api.POST("/ai/device-assistant", aiHandler.Ask)
 	api.POST("/devices", deviceHandler.Create)
 	api.PUT("/devices/:id", deviceHandler.Update)
