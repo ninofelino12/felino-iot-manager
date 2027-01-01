@@ -49,3 +49,23 @@ Example create payload:
 ```
 
 Device status values: `registered`, `online`, `offline`, `maintenance`, `retired`.
+
+## Device detail and photos
+
+- `GET /devices/:id`
+- `GET /devices/:id/photos`
+- `POST /devices/:id/photos`
+
+Photo upload JSON example:
+
+```json
+{"file_name":"esp32-panel.jpg","mime_type":"image/jpeg","data_base64":"BASE64_IMAGE_DATA"}
+```
+
+Only JPEG, PNG, and WebP are accepted. Maximum decoded image size: 3 MB.
+
+## AI Device Assistant
+
+- `POST /ai/device-assistant`
+
+Requires backend environment variables `OPENROUTER_API_KEY` and optionally `OPENROUTER_MODEL`.
