@@ -68,4 +68,4 @@ Only JPEG, PNG, and WebP are accepted. Maximum decoded image size: 3 MB.
 
 - `POST /ai/device-assistant`
 
-Requires backend environment variables `OPENROUTER_API_KEY` and optionally `OPENROUTER_MODEL`.
+Request body accepts question, device, history, api_key, and model. The frontend settings page sends the locally stored key and selected model. Backend environment variables OPENROUTER_API_KEY and OPENROUTER_MODEL remain optional fallbacks.
