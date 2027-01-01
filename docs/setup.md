@@ -54,7 +54,13 @@ npm run dev
 
 Nilai default `VITE_API_BASE_URL` adalah `http://localhost:8080/api/v1`. Buka alamat lokal yang ditampilkan Vite, biasanya `http://localhost:5173`.
 
-## 4. Tes alur
+## 4. Aktifkan modul Devices
+
+Setelah tabel `projects` tersedia, jalankan isi file `database/002_devices.sql` di Neon SQL Editor. File ini membuat tabel perangkat yang terhubung ke proyek.
+
+Setelah migration dijalankan, restart/redeploy backend Go dan frontend. Buka menu **Devices**, klik **Register device**, pilih project, lalu isi nama, Device Key, board type, dan data opsional lainnya.
+
+## 5. Tes alur
 
 1. Pastikan backend aktif dan berhasil terhubung ke Neon.
 2. Buka dashboard.
