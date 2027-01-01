@@ -17,22 +17,13 @@ import (
 
 func main() {
     dsn := os.Getenv("DATABASE_URL")
-    if dsn == "" {
-        log.Fatal("DATABASE_URL is required")
-    }
-
+    if dsn == "" { log.Fatal("DATABASE_URL is required") }
     ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
     defer cancel()
-
     pool, err := pgxpool.New(ctx, dsn)
-    if err != nil {
-        log.Fatalf("connect database: %v", err)
-    }
+    if err != nil { log.Fatalf("connect database: %v", err) }
     defer pool.Close()
-
-    if err := pool.Ping(ctx); err != nil {
-        log.Fatalf("ping database: %v", err)
-    }
+    if err := pool.Ping(ctx); err != nil { log.Fatalf("ping database: %v", err) }
 
     config := cors.DefaultConfig()
     config.AllowOrigins = strings.Split(getEnv("CORS_ORIGINS", "http://localhost:5173"), ",")
@@ -42,40 +33,35 @@ func main() {
 
     router := gin.New()
     router.Use(gin.Logger(), gin.Recovery(), cors.New(config))
-
     projectHandler := handlers.NewProjectHandler(repository.NewProjectRepository(pool))
-	devicePhotoHandler := handlers.NewDevicePhotoHandler(pool)
-	aiHandler := handlers.NewAIHandler()
-	deviceHandler := handlers.NewDeviceHandler(repository.NewDeviceRepository(pool))
+    devicePhotoHandler := handlers.NewDevicePhotoHandler(pool)
+    aiHandler := handlers.NewAIHandler()
+    deviceHandler := handlers.NewDeviceHandler(repository.NewDeviceRepository(pool))
+
     api := router.Group("/api/v1")
-    api.GET("/health", func(c *gin.Context) {
-        c.JSON(200, gin.H{"status": "ok", "service": "felino-iot-manager-api"})
-    })
+    api.GET("/health", func(c *gin.Context) { c.JSON(200, gin.H{"status":"ok", "service":"felino-iot-manager-api"}) })
     api.GET("/projects", projectHandler.List)
     api.POST("/projects", projectHandler.Create)
     api.GET("/projects/:id", projectHandler.Get)
     api.PUT("/projects/:id", projectHandler.Update)
     api.POST("/projects/:id/archive", projectHandler.Archive)
-	api.GET("/devices", deviceHandler.List)
-	api.GET("/devices/:id", deviceHandler.Get)
-	api.GET("/devices/:id/photos", devicePhotoHandler.List)
-	api.POST("/devices/:id/photos", devicePhotoHandler.Create)
-	api.DELETE("/devices/:id/photos/:photoId", devicePhotoHandler.Delete)
-	api.POST("/ai/device-assistant", aiHandler.Ask)
-	api.POST("/devices", deviceHandler.Create)
-	api.PUT("/devices/:id", deviceHandler.Update)
-	api.POST("/devices/:id/archive", deviceHandler.Archive)
+    api.GET("/devices", deviceHandler.List)
+    api.GET("/devices/:id", deviceHandler.Get)
+    api.GET("/devices/:id/photos", devicePhotoHandler.List)
+    api.POST("/devices/:id/photos", devicePhotoHandler.Create)
+    api.DELETE("/devices/:id/photos/:photoId", devicePhotoHandler.Delete)
+    api.POST("/devices/heartbeat", deviceHandler.Heartbeat)
+    api.POST("/ai/device-assistant", aiHandler.Ask)
+    api.POST("/devices", deviceHandler.Create)
+    api.PUT("/devices/:id", deviceHandler.Update)
+    api.POST("/devices/:id/archive", deviceHandler.Archive)
 
     port := getEnv("PORT", "8080")
     log.Printf("Felino IoT Manager API listening on :%s", port)
-    if err := router.Run(":" + port); err != nil {
-        log.Fatal(err)
-    }
+    if err := router.Run(":" + port); err != nil { log.Fatal(err) }
 }
 
 func getEnv(key, fallback string) string {
-    if value := os.Getenv(key); value != "" {
-        return value
-    }
+    if value := os.Getenv(key); value != "" { return value }
     return fallback
 }
