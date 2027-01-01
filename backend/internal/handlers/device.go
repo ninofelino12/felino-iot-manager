@@ -13,6 +13,13 @@ type DeviceHandler struct { repo *repository.DeviceRepository }
 
 func NewDeviceHandler(repo *repository.DeviceRepository) *DeviceHandler { return &DeviceHandler{repo: repo} }
 
+func (h *DeviceHandler) Get(c *gin.Context) {
+ d, err := h.repo.Get(c.Request.Context(), c.Param("id"))
+ if errors.Is(err, repository.ErrDeviceNotFound) { c.JSON(http.StatusNotFound, gin.H{"error":"device not found"}); return }
+ if err != nil { c.JSON(http.StatusInternalServerError, gin.H{"error":"could not load device"}); return }
+ c.JSON(http.StatusOK, gin.H{"data":d})
+}
+
 func (h *DeviceHandler) List(c *gin.Context) {
     items, err := h.repo.List(c.Request.Context(), c.Query("project_id"), c.Query("search"), c.Query("status"))
     if err != nil { c.JSON(http.StatusInternalServerError, gin.H{"error":"could not list devices"}); return }
