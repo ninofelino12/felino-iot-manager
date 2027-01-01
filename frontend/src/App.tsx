@@ -7,7 +7,7 @@ type Project = { id: string; slug: string; name: string; description: string; ca
 type Device = {
   id: string; project_id: string; project_name: string; name: string; device_key: string
   board_type: string; chip_model: string; hardware_revision: string; mac_address?: string
-  firmware_version: string; location: string; status: string
+  firmware_version: string; location: string; status: string; last_seen?: string
 }
 type MenuKey = 'projects' | 'devices' | 'components' | 'maintenance' | 'settings'
 const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1'
@@ -31,6 +31,7 @@ export default function App() {
   const [devices, setDevices] = useState<Device[]>([])
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState('')
+  const [projectFilter, setProjectFilter] = useState('')
   const [error, setError] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [name, setName] = useState('')
@@ -51,6 +52,7 @@ export default function App() {
       const params = new URLSearchParams()
       if (search) params.set('search', search)
       if (status) params.set('status', status)
+      if (projectFilter) params.set('project_id', projectFilter)
       const res = await fetch(`${API}/devices?${params}`)
       if (!res.ok) throw new Error('devices request failed')
       const body = await res.json()
@@ -66,7 +68,7 @@ export default function App() {
     } catch { setError('Tidak dapat memuat proyek dari API.') }
   }
   useEffect(() => { void loadProjectList() }, [])
-  useEffect(() => { if (activeMenu === 'devices') void loadDevices() }, [activeMenu, search, status])
+  useEffect(() => { if (activeMenu === 'devices') void loadDevices() }, [activeMenu, search, status, projectFilter])
 
   const counts = useMemo(() => ({
     total: projects.length,
@@ -98,7 +100,7 @@ export default function App() {
   return <main className="shell">
     <aside className="sidebar">
       <div className="brand"><span className="brand-mark">🐈</span><div><b>FELINO</b><small>IoT MANAGER</small></div></div>
-      <nav aria-label="Main navigation">{menuItems.map(item => { const Icon = item.icon; return <button type="button" key={item.key} className={activeMenu === item.key ? 'selected' : ''} aria-current={activeMenu === item.key ? 'page' : undefined} onClick={() => { setActiveMenu(item.key); setSelectedDevice(null); setShowForm(false); setSearch(''); setStatus(''); setError('') }}><Icon size={18}/><span>{item.label}</span></button> })}
+      <nav aria-label="Main navigation">{menuItems.map(item => { const Icon = item.icon; return <button type="button" key={item.key} className={activeMenu === item.key ? 'selected' : ''} aria-current={activeMenu === item.key ? 'page' : undefined} onClick={() => { setActiveMenu(item.key); setSelectedDevice(null); setShowForm(false); setSearch(''); setStatus(''); setProjectFilter(''); setError('') }}><Icon size={18}/><span>{item.label}</span></button> })}
         <a className="external-link" href="https://github.com/ninofelino12/felino-iot-manager" target="_blank" rel="noreferrer"><Github size={18}/><span>GitHub</span></a>
       </nav>
       <div className="side-foot"><span className="dot"/> Inventory workspace</div>
@@ -107,7 +109,7 @@ export default function App() {
       <header><div><p className="eyebrow">WORKSPACE / {activeMenu.toUpperCase()}</p><h1>{pageTitle}</h1><p className="sub">Kelola perangkat, firmware, dan dokumentasi dalam satu tempat.</p></div>
         {(activeMenu === 'projects' || activeMenu === 'devices') && <button className="primary" onClick={() => setShowForm(v => !v)}><Plus size={17}/> {activeMenu === 'projects' ? 'New project' : 'Register device'}</button>}
       </header>
-      {activeMenu === 'devices' && selectedDevice ? <DeviceDetail device={selectedDevice} onBack={() => setSelectedDevice(null)} apiKey={aiSettings.apiKey} model={aiSettings.model} /> : activeMenu === 'settings' ? <AISettings onSave={(apiKey, model) => setAISettings({ apiKey, model })} /> : activeMenu === 'projects' ? <>
+      {activeMenu === 'devices' && selectedDevice ? <DeviceDetail device={selectedDevice} onBack={() => setSelectedDevice(null)} onUpdated={d => { if (d) setSelectedDevice(d); else setSelectedDevice(null); void loadDevices() }} apiKey={aiSettings.apiKey} model={aiSettings.model} /> : activeMenu === 'settings' ? <AISettings onSave={(apiKey, model) => setAISettings({ apiKey, model })} /> : activeMenu === 'projects' ? <>
         <div className="stats"><article><span>Total projects</span><strong>{counts.total}</strong><FolderKanban/></article><article><span>Active</span><strong>{counts.active}</strong><Wifi/></article><article><span>In development</span><strong>{counts.development}</strong><Cpu/></article></div>
         {showForm && <form className="form" onSubmit={createProject}><h2>Create project</h2><label>Project name<input required value={name} onChange={e => {setName(e.target.value); setSlug(e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))}} placeholder="PDAM Monitoring"/></label><label>Slug<input required value={slug} onChange={e => setSlug(e.target.value)}/></label><label>Description<textarea value={description} onChange={e => setDescription(e.target.value)}/></label><div className="actions"><button type="button" className="ghost" onClick={() => setShowForm(false)}>Cancel</button><button className="primary">Save project</button></div></form>}
         {error && <div className="notice">{error}</div>}
@@ -124,7 +126,7 @@ export default function App() {
           <label>Installation location<input value={deviceLocation} onChange={e => setDeviceLocation(e.target.value)} placeholder="Panel pompa 1 / Gudang"/></label>
           <div className="actions"><button type="button" className="ghost" onClick={() => setShowForm(false)}>Cancel</button><button className="primary" disabled={!projects.length}>Save device</button></div>
         </form>}
-        <div className="toolbar"><div className="search"><Search size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search devices..."/></div><select value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option>{['registered','online','offline','maintenance','retired'].map(s => <option key={s}>{s}</option>)}</select></div>
+        <div className="toolbar"><div className="search"><Search size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search devices..."/></div><select value={projectFilter} onChange={e => setProjectFilter(e.target.value)}><option value="">All projects</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><select value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option>{['registered','online','offline','maintenance','retired'].map(s => <option key={s}>{s}</option>)}</select></div>
         {error && <div className="notice">{error}</div>}
         <div className="section-title"><h2>Registered devices</h2><span>{devices.length} devices</span></div>
         <div className="device-grid">{devices.map(d => <article className="device-card device-card-clickable" key={d.id} role="button" tabIndex={0} onClick={() => setSelectedDevice(d)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") setSelectedDevice(d) }}><div className="project-top"><span className="project-icon"><Cpu size={20}/></span><span className={`status ${d.status}`}>{d.status}</span></div><h3>{d.name}</h3><p>{d.project_name}</p><div className="device-meta"><span>Board</span><b>{d.board_type}</b><span>Device Key</span><code>{d.device_key}</code>{d.chip_model && <><span>Chip</span><b>{d.chip_model}</b></>}{d.firmware_version && <><span>Firmware</span><b>{d.firmware_version}</b></>}{d.location && <><span>Location</span><b>{d.location}</b></>}</div><span className="open-detail">Open device detail →</span></article>)}
