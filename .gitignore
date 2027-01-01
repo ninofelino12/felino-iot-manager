@@ -1,4 +1,4 @@
-.env
+ .env
 .env.*
 !.env.example
 node_modules/
@@ -6,3 +6,6 @@ dist/
 coverage/
 *.log
 .DS_Store
+
+# Firmware credentials (WiFi + per-device heartbeat token)
+firmware/heartbeat/config.local.h
