@@ -16,6 +16,7 @@ type Device struct {
     Location         string     `json:"location"`
     Status           string     `json:"status"`
     LastSeen         *time.Time `json:"last_seen,omitempty"`
+    HeartbeatToken   string     `json:"heartbeat_token,omitempty"`
     CreatedAt        time.Time  `json:"created_at"`
     UpdatedAt        time.Time  `json:"updated_at"`
 }
@@ -31,4 +32,11 @@ type DeviceInput struct {
     FirmwareVersion  string  `json:"firmware_version"`
     Location         string  `json:"location"`
     Status           string  `json:"status"`
+}
+
+type DeviceHeartbeatInput struct {
+    DeviceKey       string  `json:"device_key" binding:"required,min=2,max=120"`
+    Token           string  `json:"token" binding:"required,min=32,max=128"`
+    FirmwareVersion string  `json:"firmware_version" binding:"max=80"`
+    MACAddress      *string `json:"mac_address"`
 }
