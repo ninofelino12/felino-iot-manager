@@ -28,10 +28,13 @@ Example create payload:
 
 ## Devices
 
-- `GET /devices?project_id=&search=&status=`
+- `GET /devices?project_id=&search=&status=` (searches name, key, board, location, and project)
+- `GET /devices/:id`
 - `POST /devices`
 - `PUT /devices/:id`
 - `POST /devices/:id/archive` (sets status to `retired`)
+
+Device detail supports editing all registered specifications and status. Archived devices remain in the inventory and can be found by filtering status to retired.
 
 Example create payload:
 
@@ -55,6 +58,7 @@ Device status values: `registered`, `online`, `offline`, `maintenance`, `retired
 - `GET /devices/:id`
 - `GET /devices/:id/photos`
 - `POST /devices/:id/photos`
+- `DELETE /devices/:id/photos/:photoId`
 
 Photo upload JSON example:
 
@@ -62,7 +66,7 @@ Photo upload JSON example:
 {"file_name":"esp32-panel.jpg","mime_type":"image/jpeg","data_base64":"BASE64_IMAGE_DATA"}
 ```
 
-Only JPEG, PNG, and WebP are accepted. Maximum decoded image size: 3 MB.
+Only JPEG, PNG, and WebP are accepted. Maximum decoded image size: 3 MB. The device detail page supports camera capture, gallery selection, preview, and deletion.
 
 ## AI Device Assistant
 
