@@ -71,3 +71,14 @@ Setelah migration dijalankan, restart/redeploy backend Go dan frontend. Buka men
 ## Catatan integrasi
 
 Tahap ini adalah fondasi inventaris proyek. Firebase RTDB, sinkronisasi metadata perangkat, dan integrasi GitHub belum aktif pada Phase 1. Jangan masukkan credential Firebase atau GitHub ke frontend; integrasi berikutnya harus dilakukan dari backend dengan secret environment variables.
+
+## 6. Detail perangkat, foto, dan AI Assistant
+
+1. Jalankan migration `database/003_device_photos.sql` setelah migration 002.
+2. Foto dari kamera atau galeri dikompresi di browser menjadi JPEG dan disimpan di tabel Neon `device_photos`. Batas upload 3 MB per foto setelah kompresi; galeri menampilkan hingga 30 foto terbaru per device.
+3. Untuk AI, tambahkan secret di environment backend:
+   - `OPENROUTER_API_KEY`: API key OpenRouter.
+   - `OPENROUTER_MODEL`: model OpenRouter yang ingin dipakai, contoh `openai/gpt-4o-mini`.
+   - `APP_URL`: URL aplikasi untuk metadata request, opsional.
+4. Jangan menaruh API key di variabel frontend berawalan `VITE_` atau di GitHub.
+5. Restart/redeploy backend dan frontend. Buka Devices lalu pilih kartu perangkat untuk membuka detail, mengambil foto, dan bertanya kepada AI.
