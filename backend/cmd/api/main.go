@@ -58,6 +58,7 @@ func main() {
     api.DELETE("/devices/:id/photos/:photoId", devicePhotoHandler.Delete)
     api.POST("/devices/heartbeat", deviceHandler.Heartbeat)
     api.POST("/ai/device-assistant", aiHandler.Ask)
+    api.POST("/ai/device-vision", aiHandler.Vision)
     api.POST("/devices", deviceHandler.Create)
     api.PUT("/devices/:id", deviceHandler.Update)
     api.POST("/devices/:id/archive", deviceHandler.Archive)
