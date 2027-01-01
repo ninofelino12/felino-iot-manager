@@ -33,6 +33,7 @@ export default function App() {
   const [status, setStatus] = useState('')
   const [projectFilter, setProjectFilter] = useState('')
   const [error, setError] = useState('')
+  const [heartbeatToken, setHeartbeatToken] = useState('')
   const [showForm, setShowForm] = useState(false)
   const [name, setName] = useState('')
   const [slug, setSlug] = useState('')
@@ -92,6 +93,8 @@ export default function App() {
         body: JSON.stringify({ project_id: deviceProject, name: deviceName, device_key: deviceKey, board_type: boardType, chip_model: chipModel, firmware_version: firmware, location: deviceLocation, mac_address: macAddress || null, status: 'registered' }),
       })
       if (!res.ok) throw new Error('save failed')
+      const result = await res.json()
+      setHeartbeatToken(result.data?.heartbeat_token ?? '')
       setDeviceName(''); setDeviceKey(''); setFirmware(''); setDeviceLocation(''); setMacAddress(''); setShowForm(false); await loadDevices()
     } catch { setError('Gagal menyimpan perangkat. Pastikan project dipilih dan Device Key belum digunakan.') }
   }
@@ -117,6 +120,7 @@ export default function App() {
         <div className="project-grid">{projects.map(p => <article className="project" key={p.id}><div className="project-top"><span className="project-icon"><Cpu size={20}/></span><span className={`status ${p.status}`}>{p.status}</span></div><h3>{p.name}</h3><p>{p.description || 'No description added yet.'}</p><div className="project-bottom"><span>{p.category}</span><code>{p.slug}</code></div></article>)}</div>
       </> : activeMenu === 'devices' ? <>
         <div className="stats"><article><span>Total devices</span><strong>{devices.length}</strong><Cpu/></article><article><span>Online</span><strong>{devices.filter(d => d.status === 'online').length}</strong><Wifi/></article><article><span>Registered</span><strong>{devices.filter(d => d.status === 'registered').length}</strong><Database/></article></div>
+        {heartbeatToken && <div className="notice"><b>Device heartbeat token</b><p>Salin dan simpan token ini sekarang. Token hanya ditampilkan sekali saat registrasi.</p><code>{heartbeatToken}</code><div className="actions"><button type="button" className="ghost" onClick={() => void navigator.clipboard.writeText(heartbeatToken)}>Copy token</button><button type="button" className="ghost" onClick={() => setHeartbeatToken('')}>I have saved it</button></div></div>}
         {showForm && <form className="form device-form" onSubmit={createDevice}><h2>Register IoT device</h2>
           <label>Project<select required value={deviceProject} onChange={e => setDeviceProject(e.target.value)}><option value="">Select project</option>{projects.map(p => <option value={p.id} key={p.id}>{p.name}</option>)}</select></label>
           <label>Device name<input required minLength={2} value={deviceName} onChange={e => setDeviceName(e.target.value)} placeholder="ESP32 - Water Level Sensor"/></label>
