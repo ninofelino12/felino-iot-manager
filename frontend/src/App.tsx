@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Activity, Cpu, Database, FolderKanban, Github, Plus, Search, Wifi } from 'lucide-react'
 import DeviceDetail from './DeviceDetail'
+import AISettings, { readAISettings } from './AISettings'
+import { Settings } from 'lucide-react'
 
 type Project = { id: string; slug: string; name: string; description: string; category: string; status: string; tags: string[] }
 type Device = {
@@ -8,13 +10,14 @@ type Device = {
   board_type: string; chip_model: string; hardware_revision: string; mac_address?: string
   firmware_version: string; location: string; status: string
 }
-type MenuKey = 'projects' | 'devices' | 'components' | 'maintenance'
+type MenuKey = 'projects' | 'devices' | 'components' | 'maintenance' | 'settings'
 const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api/v1'
 const menuItems: { key: MenuKey; label: string; icon: typeof FolderKanban }[] = [
   { key: 'projects', label: 'Projects', icon: FolderKanban },
   { key: 'devices', label: 'Devices', icon: Cpu },
   { key: 'components', label: 'Components', icon: Database },
   { key: 'maintenance', label: 'Maintenance', icon: Activity },
+  { key: 'settings', label: 'AI Settings', icon: Settings },
 ]
 const moduleInfo: Record<Exclude<MenuKey, 'projects' | 'devices'>, { title: string; description: string }> = {
   components: { title: 'Component Library', description: 'Katalog komponen seperti sensor, relay, modul komunikasi, power supply, dan library firmware.' },
@@ -23,6 +26,7 @@ const moduleInfo: Record<Exclude<MenuKey, 'projects' | 'devices'>, { title: stri
 
 export default function App() {
   const [activeMenu, setActiveMenu] = useState<MenuKey>('projects')
+  const [aiSettings, setAISettings] = useState(() => readAISettings())
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null)
   const [projects, setProjects] = useState<Project[]>([])
   const [devices, setDevices] = useState<Device[]>([])
@@ -91,7 +95,7 @@ export default function App() {
     } catch { setError('Gagal menyimpan perangkat. Pastikan project dipilih dan Device Key belum digunakan.') }
   }
 
-  const pageTitle = activeMenu === 'projects' ? 'IoT Projects' : activeMenu === 'devices' ? 'Device Inventory' : moduleInfo[activeMenu].title
+  const pageTitle = activeMenu === 'projects' ? 'IoT Projects' : activeMenu === 'devices' ? 'Device Inventory' : activeMenu === 'settings' ? 'AI Settings' : moduleInfo[activeMenu].title
   return <main className="shell">
     <aside className="sidebar">
       <div className="brand"><span className="brand-mark">🐈</span><div><b>FELINO</b><small>IoT MANAGER</small></div></div>
@@ -104,7 +108,7 @@ export default function App() {
       <header><div><p className="eyebrow">WORKSPACE / {activeMenu.toUpperCase()}</p><h1>{pageTitle}</h1><p className="sub">Kelola perangkat, firmware, dan dokumentasi dalam satu tempat.</p></div>
         {(activeMenu === 'projects' || activeMenu === 'devices') && <button className="primary" onClick={() => setShowForm(v => !v)}><Plus size={17}/> {activeMenu === 'projects' ? 'New project' : 'Register device'}</button>}
       </header>
-      {activeMenu === 'devices' && selectedDevice ? <DeviceDetail device={selectedDevice} onBack={() => setSelectedDevice(null)} /> : activeMenu === 'projects' ? <>
+      {activeMenu === 'devices' && selectedDevice ? <DeviceDetail device={selectedDevice} onBack={() => setSelectedDevice(null)} apiKey={aiSettings.apiKey} model={aiSettings.model} /> : activeMenu === 'settings' ? <AISettings onSave={(apiKey, model) => setAISettings({ apiKey, model })} /> : activeMenu === 'projects' ? <>
         <div className="stats"><article><span>Total projects</span><strong>{counts.total}</strong><FolderKanban/></article><article><span>Active</span><strong>{counts.active}</strong><Wifi/></article><article><span>In development</span><strong>{counts.development}</strong><Cpu/></article></div>
         {showForm && <form className="form" onSubmit={createProject}><h2>Create project</h2><label>Project name<input required value={name} onChange={e => {setName(e.target.value); setSlug(e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))}} placeholder="PDAM Monitoring"/></label><label>Slug<input required value={slug} onChange={e => setSlug(e.target.value)}/></label><label>Description<textarea value={description} onChange={e => setDescription(e.target.value)}/></label><div className="actions"><button type="button" className="ghost" onClick={() => setShowForm(false)}>Cancel</button><button className="primary">Save project</button></div></form>}
         {error && <div className="notice">{error}</div>}
