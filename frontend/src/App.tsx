@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, Cpu, Database, FolderKanban, Github, Plus, Search, Wifi } from 'lucide-react'
+import { Activity, Cpu, Database, FolderKanban, Github, Plus, Search, Settings, Wifi } from 'lucide-react'
 import DeviceDetail from './DeviceDetail'
 import AISettings, { readAISettings } from './AISettings'
-import { Settings } from 'lucide-react'
 
 type Project = { id: string; slug: string; name: string; description: string; category: string; status: string; tags: string[] }
 type Device = {
@@ -19,7 +18,7 @@ const menuItems: { key: MenuKey; label: string; icon: typeof FolderKanban }[] = 
   { key: 'maintenance', label: 'Maintenance', icon: Activity },
   { key: 'settings', label: 'AI Settings', icon: Settings },
 ]
-const moduleInfo: Record<Exclude<MenuKey, 'projects' | 'devices'>, { title: string; description: string }> = {
+const moduleInfo: Record<Exclude<MenuKey, 'projects' | 'devices' | 'settings'>, { title: string; description: string }> = {
   components: { title: 'Component Library', description: 'Katalog komponen seperti sensor, relay, modul komunikasi, power supply, dan library firmware.' },
   maintenance: { title: 'Maintenance', description: 'Catat jadwal pemeriksaan, penggantian komponen, perbaikan perangkat, dan riwayat pemeliharaan.' },
 }
