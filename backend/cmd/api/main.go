@@ -44,6 +44,8 @@ func main() {
     router.Use(gin.Logger(), gin.Recovery(), cors.New(config))
 
     projectHandler := handlers.NewProjectHandler(repository.NewProjectRepository(pool))
+	devicePhotoHandler := handlers.NewDevicePhotoHandler(pool)
+	aiHandler := handlers.NewAIHandler()
 	deviceHandler := handlers.NewDeviceHandler(repository.NewDeviceRepository(pool))
     api := router.Group("/api/v1")
     api.GET("/health", func(c *gin.Context) {
@@ -55,6 +57,10 @@ func main() {
     api.PUT("/projects/:id", projectHandler.Update)
     api.POST("/projects/:id/archive", projectHandler.Archive)
 	api.GET("/devices", deviceHandler.List)
+	api.GET("/devices/:id", func(c *gin.Context) { d, err := repository.NewDeviceRepository(pool).Get(c.Request.Context(), c.Param("id")); if err != nil { c.JSON(404, gin.H{"error":"device not found"}); return }; c.JSON(200, gin.H{"data":d}) })
+	api.GET("/devices/:id/photos", devicePhotoHandler.List)
+	api.POST("/devices/:id/photos", devicePhotoHandler.Create)
+	api.POST("/ai/device-assistant", aiHandler.Ask)
 	api.POST("/devices", deviceHandler.Create)
 	api.PUT("/devices/:id", deviceHandler.Update)
 	api.POST("/devices/:id/archive", deviceHandler.Archive)
