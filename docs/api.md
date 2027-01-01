@@ -49,7 +49,7 @@ Success response:
 {"status":"ok"}
 ```
 
-A valid heartbeat sets the device to `online`, updates `last_seen`, and updates firmware/MAC when supplied. The backend marks online devices `offline` when no heartbeat is received within `DEVICE_OFFLINE_AFTER_SECONDS` (default 180 seconds, checked every 30 seconds). Retired devices cannot heartbeat. Invalid credentials return HTTP 401. The database stores only a SHA-256 hash of the token. Existing devices created before migration 004 have no heartbeat token and must be registered again or provisioned with a secure token before they can report.
+A valid heartbeat sets the device to `online` (unless it is in `maintenance`), updates `last_seen`, and updates firmware/MAC when supplied. The backend marks online devices `offline` when no heartbeat is received within `DEVICE_OFFLINE_AFTER_SECONDS` (default 180 seconds, checked every 30 seconds). Retired devices cannot heartbeat. Invalid credentials return HTTP 401. The database stores only a SHA-256 hash of the token. Existing devices created before migration 004 have no heartbeat token and must be registered again or provisioned with a secure token before they can report.
 
 ### Photos
 
