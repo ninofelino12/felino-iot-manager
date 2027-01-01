@@ -82,3 +82,14 @@ Tahap ini adalah fondasi inventaris proyek. Firebase RTDB, sinkronisasi metadata
    - `APP_URL`: URL aplikasi untuk metadata request, opsional.
 4. Jangan menaruh API key di variabel frontend berawalan `VITE_` atau di GitHub.
 5. Restart/redeploy backend dan frontend. Buka Devices lalu pilih kartu perangkat untuk membuka detail, mengambil foto, dan bertanya kepada AI.
+
+## 7. OpenRouter settings di browser
+
+1. Buka menu AI Settings pada sidebar.
+2. Masukkan OpenRouter API key, lalu pilih model dari daftar atau isi Model ID secara manual.
+3. Tekan Save settings. Key dan model disimpan pada localStorage browser yang sedang digunakan.
+4. Saat mengirim prompt dari Device Detail, frontend mengirim key dan model ke backend melalui request HTTPS. Backend tidak menyimpan key tersebut.
+5. Gunakan HTTPS pada deployment. localStorage bukan penyimpanan rahasia: script yang berjalan pada origin aplikasi dapat membacanya. Hindari browser/perangkat bersama dan ekstensi tidak tepercaya.
+6. Tombol Clear local settings menghapus key dan model dari browser tersebut.
+
+Environment backend OPENROUTER_API_KEY dan OPENROUTER_MODEL tetap dapat dipakai sebagai fallback jika request tidak menyertakan nilai dari halaman settings.
