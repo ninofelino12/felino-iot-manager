@@ -95,7 +95,7 @@ func (r *DeviceRepository) Heartbeat(ctx context.Context, in models.DeviceHeartb
     tokenHash := hex.EncodeToString(sum[:])
     tag, err := r.db.Exec(ctx, `
  UPDATE devices
- SET status='online', last_seen=NOW(),
+ SET status=CASE WHEN status='maintenance' THEN status ELSE 'online' END, last_seen=NOW(),
      firmware_version=CASE WHEN $3='' THEN firmware_version ELSE $3 END,
      mac_address=COALESCE($4,mac_address)
  WHERE device_key=$1 AND heartbeat_token_hash=$2 AND status <> 'retired'`,
