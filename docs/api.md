@@ -93,3 +93,22 @@ Only JPEG, PNG, and WebP are accepted. Maximum decoded image size: 3 MB.
 - `POST /ai/device-assistant`
 
 Request body accepts question, device, history, api_key, and model. The frontend settings page sends the locally stored key and selected model. Backend environment variables OPENROUTER_API_KEY and OPENROUTER_MODEL remain optional fallbacks.
+
+
+## AI Device Vision
+
+- POST /ai/device-vision
+
+Request body:
+
+~~~json
+{
+  "image_data_url": "data:image/jpeg;base64,BASE64_IMAGE_DATA",
+  "question": "Analisis board dan komponen yang terlihat.",
+  "device": {"name":"Water Node","board_type":"ESP32"},
+  "api_key": "OPTIONAL_OPENROUTER_KEY",
+  "model": "provider/image-capable-model"
+}
+~~~
+
+The endpoint accepts JPEG, PNG, or WebP data URLs. The decoded image must be no larger than 4 MB; the HTTP request body is bounded. The configured browser-local OpenRouter key is sent with the request, or the backend environment variable OPENROUTER_API_KEY can be used as a fallback. The selected model must support image input. The response contains answer and model. AI observations are advisory and must not be treated as electrical safety certification.
