@@ -4,6 +4,7 @@ import (
  "context"
  "encoding/base64"
  "fmt"
+ "github.com/jackc/pgx/v5"
  "github.com/jackc/pgx/v5/pgxpool"
  "github.com/ninofelino12/felino-iot-manager/backend/internal/models"
 )
@@ -25,4 +26,11 @@ func (r *DevicePhotoRepository) Create(ctx context.Context,deviceID,fileName,mim
  var p models.DevicePhoto
  err:=r.db.QueryRow(ctx,`INSERT INTO device_photos(device_id,file_name,mime_type,image_data) VALUES($1,$2,$3,$4) RETURNING id::text,device_id::text,file_name,mime_type,created_at`,deviceID,fileName,mimeType,data).Scan(&p.ID,&p.DeviceID,&p.FileName,&p.MimeType,&p.CreatedAt)
  return p,err
+}
+
+func (r *DevicePhotoRepository) Delete(ctx context.Context, deviceID, photoID string) error {
+ tag, err := r.db.Exec(ctx, `DELETE FROM device_photos WHERE id=$1 AND device_id=$2`, photoID, deviceID)
+ if err != nil { return err }
+ if tag.RowsAffected()==0 { return pgx.ErrNoRows }
+ return nil
 }
