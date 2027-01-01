@@ -4,6 +4,7 @@ import (
     "context"
     "log"
     "os"
+    "strconv"
     "strings"
     "time"
 
@@ -56,9 +57,30 @@ func main() {
     api.PUT("/devices/:id", deviceHandler.Update)
     api.POST("/devices/:id/archive", deviceHandler.Archive)
 
+    go monitorDeviceStatus(pool)
+
     port := getEnv("PORT", "8080")
     log.Printf("Felino IoT Manager API listening on :%s", port)
     if err := router.Run(":" + port); err != nil { log.Fatal(err) }
+}
+
+func monitorDeviceStatus(pool *pgxpool.Pool) {
+    seconds, err := strconv.Atoi(getEnv("DEVICE_OFFLINE_AFTER_SECONDS", "180"))
+    if err != nil || seconds < 30 { seconds = 180 }
+    ticker := time.NewTicker(30 * time.Second)
+    defer ticker.Stop()
+    for range ticker.C {
+        ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+        _, err := pool.Exec(ctx, `
+            UPDATE devices
+            SET status='offline'
+            WHERE status='online'
+              AND last_seen IS NOT NULL
+              AND last_seen < NOW() - ($1 * INTERVAL '1 second')
+        `, seconds)
+        cancel()
+        if err != nil { log.Printf("device offline monitor: %v", err) }
+    }
 }
 
 func getEnv(key, fallback string) string {
