@@ -58,7 +58,7 @@ Contoh payload:
 }
 ```
 
-Heartbeat valid mengubah status menjadi `online` dan memperbarui `last_seen`. Untuk menampilkan `offline` otomatis, diperlukan scheduler/job yang menandai perangkat offline jika `last_seen` melewati ambang waktu. Tahap ini belum mengaktifkan scheduler tersebut.
+Heartbeat valid mengubah status menjadi `online` dan memperbarui `last_seen`. Backend menjalankan monitor setiap 30 detik dan mengubah perangkat menjadi `offline` jika tidak ada heartbeat selama 180 detik secara default. Atur `DEVICE_OFFLINE_AFTER_SECONDS` untuk mengubah ambang waktu (minimal 30 detik).
 
 Jangan menaruh token di source code publik atau repository. Simpan sebagai konfigurasi rahasia firmware. Perangkat yang sudah terdaftar sebelum migration 004 belum memiliki token heartbeat.
 
