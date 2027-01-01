@@ -22,3 +22,7 @@ Central inventory and documentation manager for ESP32 / ESP8266 IoT projects.
 4. In `frontend/`, run `npm install`, copy `.env.example` to `.env`, then `npm run dev`.
 
 Phase 1 implements project inventory CRUD. Device, component, GitHub, RTDB and maintenance modules are planned next.
+
+## Device Inventory
+
+Device Inventory includes project-linked registration, search and filters, a complete device profile, editable hardware and firmware metadata, status management, retirement/archive, camera and gallery photo uploads, photo deletion, and an OpenRouter-powered device assistant. Apply SQL migrations in order: `001_init.sql`, `002_devices.sql`, then `003_device_photos.sql`.
