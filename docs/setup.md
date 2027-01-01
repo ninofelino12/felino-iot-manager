@@ -1,6 +1,6 @@
 # Setup Lokal Felino IoT Project Manager
 
-Panduan menjalankan dashboard dan API di komputer lokal.
+Panduan menjalankan dashboard, API, dan firmware heartbeat di komputer lokal.
 
 ## 1. Siapkan database Neon
 
@@ -43,24 +43,13 @@ Nilai default `VITE_API_BASE_URL` adalah `http://localhost:8080/api/v1`.
 
 1. Jalankan seluruh migration sampai 004.
 2. Register device dari menu Devices.
-3. Simpan nilai `heartbeat_token` dari respons create device. Token hanya dikirim satu kali saat registrasi dan tidak bisa dibaca ulang dari halaman detail/API.
-4. Masukkan `device_key` dan token ke konfigurasi firmware ESP32/ESP8266.
-5. Kirim HTTP POST berkala ke `/api/v1/devices/heartbeat` melalui HTTPS deployment.
-
-Contoh payload:
-
-```json
-{
-  "device_key": "water-node-001",
-  "token": "TOKEN_DARI_RESPONS_REGISTRASI",
-  "firmware_version": "1.0.2",
-  "mac_address": "AA:BB:CC:DD:EE:FF"
-}
-```
+3. Salin heartbeat token yang ditampilkan setelah registrasi. Token hanya ditampilkan sekali.
+4. Ikuti panduan pada [firmware/heartbeat/README.md](../firmware/heartbeat/README.md).
+5. Firmware mengirim HTTP POST ke endpoint heartbeat melalui HTTPS setiap 60 detik.
 
 Heartbeat valid mengubah status menjadi `online` dan memperbarui `last_seen`. Backend menjalankan monitor setiap 30 detik dan mengubah perangkat menjadi `offline` jika tidak ada heartbeat selama 180 detik secara default. Atur `DEVICE_OFFLINE_AFTER_SECONDS` untuk mengubah ambang waktu (minimal 30 detik).
 
-Jangan menaruh token di source code publik atau repository. Simpan sebagai konfigurasi rahasia firmware. Perangkat yang sudah terdaftar sebelum migration 004 belum memiliki token heartbeat.
+Token adalah kredensial perangkat. Jangan menaruh token, WiFi password, atau file `config.local.h` di repository. File konfigurasi lokal firmware sudah dimasukkan ke `.gitignore`. Gunakan HTTPS dengan CA certificate yang benar, jangan menonaktifkan validasi TLS. Perangkat yang terdaftar sebelum migration 004 belum memiliki token heartbeat.
 
 ## 5. Foto dan AI Assistant
 
