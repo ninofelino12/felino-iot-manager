@@ -1,4 +1,4 @@
-# API Contract (Phase 1)
+# API Contract
 
 Base path: `/api/v1`
 
@@ -14,48 +14,45 @@ Base path: `/api/v1`
 
 Status values: `planning`, `development`, `testing`, `active`, `maintenance`, `archived`.
 
-Example create payload:
-
-```json
-{
-  "name": "PDAM Monitoring",
-  "slug": "pdam-monitoring",
-  "description": "Water monitoring data logger",
-  "category": "data-logger",
-  "status": "development"
-}
-```
-
 ## Devices
 
-- `GET /devices?project_id=&search=&status=` (searches name, key, board, location, and project)
+- `GET /devices?project_id=&search=&status=`
 - `GET /devices/:id`
 - `POST /devices`
 - `PUT /devices/:id`
 - `POST /devices/:id/archive` (sets status to `retired`)
 
-Device detail supports editing all registered specifications and status. Archived devices remain in the inventory and can be found by filtering status to retired.
+Device status values: `registered`, `online`, `offline`, `maintenance`, `retired`.
 
-Example create payload:
+### Create device
+
+The create response includes `heartbeat_token` once. Store it securely in the device firmware configuration. It is not returned by list/detail/update APIs.
+
+### Device heartbeat
+
+- `POST /devices/heartbeat`
+
+Request:
 
 ```json
 {
-  "project_id": "PROJECT_UUID",
-  "name": "ESP32 Water Level Node 01",
   "device_key": "water-node-001",
-  "board_type": "ESP32 DevKit",
-  "chip_model": "ESP32",
-  "firmware_version": "v1.0.0",
-  "location": "Panel pompa 1",
-  "status": "registered"
+  "token": "64-character-hex-token-from-create-response",
+  "firmware_version": "1.0.2",
+  "mac_address": "AA:BB:CC:DD:EE:FF"
 }
 ```
 
-Device status values: `registered`, `online`, `offline`, `maintenance`, `retired`.
+Success response:
 
-## Device detail and photos
+```json
+{"status":"ok"}
+```
 
-- `GET /devices/:id`
+A valid heartbeat sets the device to `online`, updates `last_seen`, and updates firmware/MAC when supplied. Retired devices cannot heartbeat. Invalid credentials return HTTP 401. The database stores only a SHA-256 hash of the token. Existing devices created before migration 004 have no heartbeat token and must be registered again or provisioned with a secure token before they can report.
+
+### Photos
+
 - `GET /devices/:id/photos`
 - `POST /devices/:id/photos`
 - `DELETE /devices/:id/photos/:photoId`
@@ -66,7 +63,7 @@ Photo upload JSON example:
 {"file_name":"esp32-panel.jpg","mime_type":"image/jpeg","data_base64":"BASE64_IMAGE_DATA"}
 ```
 
-Only JPEG, PNG, and WebP are accepted. Maximum decoded image size: 3 MB. The device detail page supports camera capture, gallery selection, preview, and deletion.
+Only JPEG, PNG, and WebP are accepted. Maximum decoded image size: 3 MB.
 
 ## AI Device Assistant
 
