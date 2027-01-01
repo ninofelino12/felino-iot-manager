@@ -25,3 +25,27 @@ Example create payload:
   "status": "development"
 }
 ```
+
+## Devices
+
+- `GET /devices?project_id=&search=&status=`
+- `POST /devices`
+- `PUT /devices/:id`
+- `POST /devices/:id/archive` (sets status to `retired`)
+
+Example create payload:
+
+```json
+{
+  "project_id": "PROJECT_UUID",
+  "name": "ESP32 Water Level Node 01",
+  "device_key": "water-node-001",
+  "board_type": "ESP32 DevKit",
+  "chip_model": "ESP32",
+  "firmware_version": "v1.0.0",
+  "location": "Panel pompa 1",
+  "status": "registered"
+}
+```
+
+Device status values: `registered`, `online`, `offline`, `maintenance`, `retired`.
