@@ -6,7 +6,7 @@ Panduan menjalankan dashboard, API, dan firmware heartbeat di komputer lokal.
 
 1. Buat database PostgreSQL di Neon.
 2. Buka SQL Editor pada project Neon.
-3. Jalankan migration secara berurutan: `database/001_init.sql`, `database/002_devices.sql`, `database/003_device_photos.sql`, lalu `database/004_device_heartbeat.sql`.
+3. Jalankan migration secara berurutan: `database/001_init.sql`, `database/002_devices.sql`, `database/003_device_photos.sql`, lalu `database/004_device_heartbeat.sql`, dan `database/005_device_telemetry.sql`.
 4. Salin connection string Neon. Gunakan connection string pooled jika tersedia.
 
 Jangan commit connection string atau password ke GitHub.
@@ -41,7 +41,7 @@ Nilai default `VITE_API_BASE_URL` adalah `http://localhost:8080/api/v1`.
 
 ## 4. Registrasi dan heartbeat perangkat
 
-1. Jalankan seluruh migration sampai 004.
+1. Jalankan seluruh migration sampai 005.
 2. Register device dari menu Devices.
 3. Salin heartbeat token yang ditampilkan setelah registrasi. Token hanya ditampilkan sekali.
 4. Ikuti panduan pada [firmware/heartbeat/README.md](../firmware/heartbeat/README.md).
