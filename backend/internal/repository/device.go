@@ -24,7 +24,7 @@ const deviceSelect = `SELECT d.id::text, d.project_id::text, p.name, d.name, d.d
 func (r *DeviceRepository) List(ctx context.Context, projectID, search, status string) ([]models.Device, error) {
     rows, err := r.db.Query(ctx, deviceSelect+`
  WHERE ($1='' OR d.project_id::text=$1)
- AND ($2='' OR d.name ILIKE '%'||$2||'%' OR d.device_key ILIKE '%'||$2||'%' OR d.board_type ILIKE '%'||$2||'%')
+ AND ($2='' OR d.name ILIKE '%'||$2||'%' OR d.device_key ILIKE '%'||$2||'%' OR d.board_type ILIKE '%'||$2||'%' OR d.location ILIKE '%'||$2||'%' OR p.name ILIKE '%'||$2||'%')
  AND ($3='' OR d.status=$3)
  ORDER BY d.updated_at DESC LIMIT 200`, projectID, search, status)
     if err != nil { return nil, err }
@@ -36,6 +36,13 @@ func (r *DeviceRepository) List(ctx context.Context, projectID, search, status s
         items = append(items,d)
     }
     return items, rows.Err()
+}
+
+func (r *DeviceRepository) Get(ctx context.Context, id string) (models.Device, error) {
+ var d models.Device
+ err := r.db.QueryRow(ctx, deviceSelect+" WHERE d.id=$1", id).Scan(&d.ID,&d.ProjectID,&d.ProjectName,&d.Name,&d.DeviceKey,&d.BoardType,&d.ChipModel,&d.HardwareRevision,&d.MACAddress,&d.FirmwareVersion,&d.Location,&d.Status,&d.LastSeen,&d.CreatedAt,&d.UpdatedAt)
+ if errors.Is(err, pgx.ErrNoRows) { return d, ErrDeviceNotFound }
+ return d, err
 }
 
 func (r *DeviceRepository) Create(ctx context.Context, in models.DeviceInput) (models.Device, error) {
